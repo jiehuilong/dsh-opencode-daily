@@ -1,16 +1,57 @@
 <p align="center"> <img src="https://raw.githubusercontent.com/Vikrant-Aleph/dsh-opencode-bridge/main/icon.webp" width="128" height="128" alt="OpenCode Bridge icon"> </p>
 
-<h1 align="center">OpenCode Bridge</h1>
+<h1 align="center">OpenCode Bridge · OpenCode free-model plugin for DeepSeek Harness (DSH)</h1>
+
+<p align="center"><strong>Add OpenCode Zen free-model routing to DeepSeek Harness (DSH): automatically check which free routes are available at 00:00 and 12:00 local time, list only available models, and enable or disable the plugin with one switch.</strong></p>
 
 <p align="center"> <a href="https://www.npmjs.com/package/dsh-opencode-bridge"><img src="https://img.shields.io/npm/v/dsh-opencode-bridge?logo=npm" alt="npm version"></a> <a href="https://dshfind.com/en/plugins/Vikrant-Aleph/dsh-opencode-bridge?ref=badge"><img src="https://dshfind.com/api/badge/Vikrant-Aleph/dsh-opencode-bridge?lang=en" alt="dshfind"></a> <a href="https://www.npmjs.com/package/dsh-opencode-bridge"><img src="https://img.shields.io/npm/dt/dsh-opencode-bridge?logo=npm&label=Downloads" alt="Total npm downloads"></a> <a href="https://github.com/Vikrant-Aleph/dsh-opencode-bridge/stargazers"><img src="https://img.shields.io/github/stars/Vikrant-Aleph/dsh-opencode-bridge?logo=github" alt="GitHub stars"></a> <a href="https://github.com/Vikrant-Aleph/dsh-opencode-bridge/commits/main"><img src="https://img.shields.io/github/last-commit/Vikrant-Aleph/dsh-opencode-bridge" alt="Last commit"></a> <a href="LICENSE"><img src="https://img.shields.io/github/license/Vikrant-Aleph/dsh-opencode-bridge" alt="License"></a> <a href="https://www.npmjs.com/package/dsh-opencode-bridge"><img src="https://img.shields.io/node/v/dsh-opencode-bridge?logo=node.js" alt="Node.js requirement"></a> </p>
 
-[中文](README.md) | English
+[中文](README.md) | English | [This repository on GitHub](https://github.com/jiehuilong/dsh-opencode-daily)
 
 > This repository is based on [OpenCode Bridge](https://github.com/Vikrant-Aleph/dsh-opencode-bridge) 1.4.0 (MIT). It adds free-route availability checks at 00:00 and 12:00 local time every day, and fixes host-module resolution for Code Mode on DSH Desktop 0.3.0-rc.2. The original installation notes are kept below; the changes in this repository have not been published to npm.
 
 Use [OpenCode](https://opencode.ai)'s free models in [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH), with no OpenCode account or API key needed. Optional context trimming and egress rotation are included.
 
 ![Where OpenCode Bridge sits in DSH: the DSH agent loop calls this plugin through its LlmAdapter, and the plugin requests the opencode.ai gateway using the official client protocol](https://raw.githubusercontent.com/Vikrant-Aleph/dsh-opencode-bridge/main/assets/dsh-opencode-bridge-updated-en.webp)
+
+## At a glance
+
+| Item | Details |
+| --- | --- |
+| Project | OpenCode Bridge · Daily routes (`dsh-opencode-daily`) |
+| Host | DeepSeek Harness (DSH) Desktop; verified on DSH 0.3.0-rc.2 |
+| Core capability | Adds OpenCode Zen free models to the DSH model picker, including tool calling and Code Mode |
+| Route availability | Checks at 00:00 and 12:00 in the host's local timezone; catches up on startup if the latest check was missed |
+| Account and key | No OpenCode account or API key; free-tier IP limits still apply |
+| Enable / disable | Toggle the plugin on the DSH **Plugins** page; `availabilityCheck: false` disables only probing and filtering |
+| Upstream | [OpenCode Bridge](https://github.com/Vikrant-Aleph/dsh-opencode-bridge) 1.4.0 (MIT) |
+| License | [MIT](LICENSE) |
+
+## Frequently asked questions (FAQ)
+
+### What is this project?
+
+It is an OpenCode free-model plugin for DeepSeek Harness (DSH). It adds OpenCode Zen free models to the DSH model picker and handles the gateway's wire format, tool calls and streaming responses. DSH still owns sessions, permissions and tool execution.
+
+### How often are OpenCode free-model routes checked?
+
+The plugin checks free-route availability and refreshes the free-model catalog twice a day, at 00:00 and 12:00 in the host's local timezone. A startup after a missed check catches up immediately. The model picker lists only models that passed the latest check.
+
+### Do I need an OpenCode account or API key?
+
+No OpenCode account or API key is needed. The plugin uses OpenCode's public free lane, so egress-IP limits, model withdrawals and protocol changes still apply. Free offers are usually time-limited; do not treat them as a stable or unlimited service.
+
+### How do I enable or disable the plugin in DSH?
+
+Open **Plugins** in the DSH Desktop sidebar, find **OpenCode Bridge · Daily routes**, and use its switch. Turning the plugin off disables both model routing and scheduled checks; turning it back on restores them. To disable only availability probing and filtering while keeping the original catalog behavior, set `availabilityCheck: false` in the plugin configuration.
+
+### How is this different from upstream OpenCode Bridge?
+
+This repository is based on OpenCode Bridge 1.4.0. It adds availability checks at 00:00 and 12:00 local time and fixes host-module resolution for Code Mode on DSH Desktop 0.3.0-rc.2. It is not the upstream npm release.
+
+### The model list is empty or a model is unavailable after installation. What can I do?
+
+Confirm that the plugin is enabled, then check the DSH plugin log and availability snapshot. If a model is marked unavailable or quota-limited, wait for the next 00:00 / 12:00 check or enable egress rotation in the configuration and retry. OpenCode upstream controls the free lane's limits and model roster.
 
 ## Features
 
@@ -38,6 +79,21 @@ If the latest 00:00 or 12:00 check has not happened when the plugin starts, it c
 Turning the plugin off in the Plugins page disables both the routes and the scheduled checks. Setting `availabilityCheck` to `false` in the plugin configuration disables only the daily probe and filtering, keeping the original catalog behavior.
 
 ## Install
+
+### Install from this repository (includes the twice-daily checks)
+
+The changes in this repository are not published to npm. Clone and build first:
+
+```sh
+git clone https://github.com/jiehuilong/dsh-opencode-daily.git
+cd dsh-opencode-daily
+pnpm install --frozen-lockfile
+pnpm build
+```
+
+Then open **Plugins** in DSH Desktop, click **Add plugin**, and choose the built local directory (run the `pnpm build` step above first). The plugin appears as **OpenCode Bridge · Daily routes**; use its switch to enable or disable it. In a new session, use `/model` to search by model name (for example `pickle`) and pick a model under the **OpenCode Bridge** group.
+
+The npm installation instructions below come from the original upstream project. They install the upstream package and do not include this repository's 00:00 / 12:00 availability checks.
 
 If this version is not yet on npm, download the `.tgz` from [GitHub Releases](https://github.com/Vikrant-Aleph/dsh-opencode-bridge/releases) and use the local install command below.
 

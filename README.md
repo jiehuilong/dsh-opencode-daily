@@ -1,16 +1,57 @@
 <p align="center"> <img src="https://raw.githubusercontent.com/Vikrant-Aleph/dsh-opencode-bridge/main/icon.webp" width="128" height="128" alt="OpenCode Bridge 图标"> </p>
 
-<h1 align="center">OpenCode Bridge</h1>
+<h1 align="center">OpenCode Bridge · DSH OpenCode 免费模型插件</h1>
+
+<p align="center"><strong>在 DeepSeek Harness（DSH）中接入 OpenCode Zen 免费模型路由：每天本地 00:00 和 12:00 自动检查免费路由是否可用，只展示可用模型，并可在插件页一键开启或关闭。</strong></p>
 
 <p align="center"> <a href="https://www.npmjs.com/package/dsh-opencode-bridge"><img src="https://img.shields.io/npm/v/dsh-opencode-bridge?logo=npm" alt="npm version"></a> <a href="https://dshfind.com/zh/plugins/Vikrant-Aleph/dsh-opencode-bridge?ref=badge"><img src="https://dshfind.com/api/badge/Vikrant-Aleph/dsh-opencode-bridge?lang=zh" alt="dshfind"></a> <a href="https://www.npmjs.com/package/dsh-opencode-bridge"><img src="https://img.shields.io/npm/dt/dsh-opencode-bridge?logo=npm&label=Downloads" alt="Total npm downloads"></a> <a href="https://github.com/Vikrant-Aleph/dsh-opencode-bridge/stargazers"><img src="https://img.shields.io/github/stars/Vikrant-Aleph/dsh-opencode-bridge?logo=github" alt="GitHub stars"></a> <a href="https://github.com/Vikrant-Aleph/dsh-opencode-bridge/commits/main"><img src="https://img.shields.io/github/last-commit/Vikrant-Aleph/dsh-opencode-bridge" alt="Last commit"></a> <a href="https://github.com/Vikrant-Aleph/dsh-opencode-bridge/blob/main/LICENSE"><img src="https://img.shields.io/github/license/Vikrant-Aleph/dsh-opencode-bridge" alt="License"></a> <a href="https://www.npmjs.com/package/dsh-opencode-bridge"><img src="https://img.shields.io/node/v/dsh-opencode-bridge?logo=node.js" alt="Node.js requirement"></a> </p>
 
-中文 | [English](https://github.com/Vikrant-Aleph/dsh-opencode-bridge/blob/main/README.us.md)
+中文 | [English](README.us.md) | [本项目 GitHub 仓库](https://github.com/jiehuilong/dsh-opencode-daily)
 
 > 本仓库基于 [OpenCode Bridge](https://github.com/Vikrant-Aleph/dsh-opencode-bridge) 1.4.0（MIT）。它在原项目上增加了每天本地 00:00 和 12:00 的免费路由可用性检查，并修复了 DSH Desktop 0.3.0-rc.2 下 Code Mode 主机模块的解析。原项目的安装说明保留在下方；本仓库的改动尚未发布到 npm。
 
-在 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）里使用[OpenCode](https://opencode.ai) 的免费模型，无需 OpenCode 账号或 API Key。另含可选的上下文精简与出口轮换。
+在 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）里使用 [OpenCode](https://opencode.ai) 的免费模型，无需 OpenCode 账号或 API Key。另含可选的上下文精简与出口轮换。本项目是非官方社区插件，不隶属于 OpenCode 或 DeepSeek。
 
 ![OpenCode Bridge 在 DSH 中的位置：DSH agent loop 经 LlmAdapter 调用本插件，插件复刻官方客户端协议后请求 opencode.ai 网关](https://raw.githubusercontent.com/Vikrant-Aleph/dsh-opencode-bridge/main/assets/dsh-opencode-bridge-updated-zh.webp)
+
+## 项目速览
+
+| 项目 | 说明 |
+| --- | --- |
+| 项目名称 | OpenCode Bridge · 每日路由（仓库 `dsh-opencode-daily`） |
+| 宿主 | DeepSeek Harness（DSH）桌面端；已在本机 DSH 0.3.0-rc.2 验证 |
+| 核心能力 | 将 OpenCode Zen 免费模型接入 DSH 模型选择器，支持工具调用与 Code Mode |
+| 路由可用性 | 每天按宿主本地时区在 00:00 和 12:00 检查；错过最近一次检查时，启动后立即补检 |
+| 账号与密钥 | 无需 OpenCode 账号或 API Key；仍受出口 IP 免费额度限制 |
+| 开启与关闭 | 在 DSH「插件」页开关插件；将 `availabilityCheck` 设为 `false` 只关闭可用性探测与筛选 |
+| 上游项目 | [OpenCode Bridge](https://github.com/Vikrant-Aleph/dsh-opencode-bridge) 1.4.0（MIT） |
+| 许可证 | [MIT](LICENSE) |
+
+## 常见问题（FAQ）
+
+### 这个项目是什么？
+
+这是一个面向 DeepSeek Harness（DSH）的 OpenCode 免费模型插件。它把 OpenCode Zen 的免费模型接入 DSH 的模型选择器，并负责处理网关所需的请求格式、工具调用和流式响应。DSH 的会话、权限与工具执行仍由 DSH 管理。
+
+### OpenCode 免费模型路由多久更新一次？
+
+插件在每天宿主本地时间 00:00 和 12:00 各检查一次免费路由是否可用，同时刷新免费模型目录。错过检查的插件启动后会立即补检；模型选择器只展示最近一次检查判定可用的模型。
+
+### 需要 OpenCode 账号或 API Key 吗？
+
+不需要 OpenCode 账号或 API Key。插件使用 OpenCode 的公开免费通道，因此仍受出口 IP 限额、模型下架和上游协议变化影响；免费模型通常只在一段有限时间内提供，请勿把它当作稳定或无限量的服务。
+
+### 如何在 DSH 中开启或关闭？
+
+在 DSH 桌面端侧栏打开「插件」，找到 **OpenCode Bridge · 每日路由**，使用插件开关即可。关闭插件会同时停用模型路由与定时检查；重新开启后恢复。如果只想关闭可用性探测与筛选、保留原来的模型目录行为，可在插件配置中设置 `availabilityCheck: false`。
+
+### 和上游 OpenCode Bridge 有什么区别？
+
+本仓库基于 OpenCode Bridge 1.4.0，主要新增每天 00:00 与 12:00 的免费路由可用性检查，并修复了 DSH Desktop 0.3.0-rc.2 下 Code Mode 主机模块的解析。它不是上游仓库的 npm 发布版本。
+
+### 安装后模型列表为空或模型不可用怎么办？
+
+先确认插件已经启用，并查看 DSH 的插件日志和可用性快照。若结果显示模型不可用或额度受限，可以等下一轮 00:00 / 12:00 检查，或在配置中开启出口轮换后重试。免费通道的限制和模型名单由 OpenCode 上游决定。
 
 ## 主要功能
 
@@ -38,6 +79,21 @@
 在插件页面关闭本插件会停用路由和定时检查；把插件配置中的 `availabilityCheck` 设为 `false` 可以只关闭每日探测与筛选，保留原来的模型目录行为。
 
 ## 安装
+
+### 从本仓库安装（含每日可用性检查）
+
+本仓库的改动尚未发布到 npm。先克隆并构建：
+
+```sh
+git clone https://github.com/jiehuilong/dsh-opencode-daily.git
+cd dsh-opencode-daily
+pnpm install --frozen-lockfile
+pnpm build
+```
+
+然后在 DSH 桌面端打开 **插件**，点 **添加插件**，选择刚构建好的本地目录（需要先完成上面的 `pnpm build`）。插件会以 **OpenCode Bridge · 每日路由** 出现在插件列表中；按开关即可启用或停用。新会话中可用 `/model` 搜索模型名（例如 `pickle`），再选择 **OpenCode Bridge** 分组。
+
+下面的 npm 安装方式来自上游原项目，安装的是上游包，不包含本仓库新增的每日 00:00 / 12:00 可用性检查。
 
 npm 尚未提供此版本时，可从 [GitHub Releases](https://github.com/Vikrant-Aleph/dsh-opencode-bridge/releases) 下载 `.tgz`，并用下文的本地安装命令安装。
 
