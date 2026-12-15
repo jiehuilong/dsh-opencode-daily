@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "OpenCode Bridge · Daily routes",
+    "description": "Use OpenCode's free models in DSH (no OpenCode installation required) without an account or API key. Reproduces the official client's request shape plus its TLS and HTTP fingerprints; re-checks free-route availability every day at 00:00 and 12:00 local time and lists only available models, with automatic catalog refresh, optional context trimming of completed-turn reasoning and egress-proxy rotation."
+  }
+}
